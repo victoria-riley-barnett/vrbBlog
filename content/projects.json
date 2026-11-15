@@ -55,15 +55,18 @@
       "A mod for Europa Universalis V that removes the tedium of educating every child by hand. It scores each child’s traits and assigns the education that fits their strongest match.",
       "I implemented the scoring model and tuned it against in-game behavior, using scripting to check for performance issues deeper into the games timeline (e.g., after 100 years of gameplay, there are *many* more children to manage). It has about 25,000 Steam Workshop subscribers."
     ],
+    "site": "https://steamcommunity.com/sharedfiles/filedetails/?id=3607293096",
     "image": {
       "src": "/assets/projects/auto-child-education.png",
-      "alt": "Auto Child Education on the Steam Workshop, showing the cover art, rating, and subscriber count"
+      "alt": "Auto Child Education cover art: an open book on a purple background above the words Auto Education",
+      "fit": "contain"
     }
   },
   {
     "slug": "geomat",
     "order": 5,
     "title": "geomat",
+    "repo": "geomat",
     "summary": "A MapLibre GL map of historical borders, with a timeline from late feudalism to the Cold War.",
     "paragraphs": [
       "A MapLibre GL map with historical boundaries and a timeline from late feudalism to the Cold War. I really like playing with Google Maps & Earth, but I kind of want something like that for history & geography. I played with that idea a bit here."
