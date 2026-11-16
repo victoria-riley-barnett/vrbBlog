@@ -59,8 +59,8 @@ Ranked by mean decrease in accuracy, the top five are three protocol scores and 
 
 `PatientID` is a row number, unique from 4,751 to 6,899, correlated with the label at 0.041. Permutation importance prices the splits a column bought. A monotone integer splits cleanly, so scrambling it destroys real splits, and the column scores. No patient information enters that number.
 
-Below the top five the scores collapse: age 4.35, education 3.85, hypertension 2.19, family history −0.62, head injury −2.67, depression −2.85. On 2,143 records none of those separates from zero. That is the ablation seen from the other side: the label holds nothing for them to explain, and the forest finds nothing.
+Below the top five the scores collapse: age 4.35, education 3.85, hypertension 2.19, family history −0.62, head injury −2.67, depression −2.85. On 2,143 records none of those separates from zero. The label holds nothing for those columns to explain, and the forest finds nothing.
 
-The model recovers a rule, not a disease. Its contribution is consistency: the same five questions and the same cutoff applied to every record, without fatigue or drift.
+The model recovers a rule, not a disease. It applies the same five questions and the same cutoff to every record, without fatigue or drift.
 
-Built as a three-person CSC 659 project at SF State, Summer 2025, which I led.
+I led a three-person team on this for CSC 659 at SF State in Summer 2025.
