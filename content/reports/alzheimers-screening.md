@@ -8,7 +8,7 @@ Random forest screen for Alzheimer's on 2,149 public synthetic records: thirty-f
 
 The data is an exercise in representation design before it is a screening result, and the forest is the load-bearing choice in it. Its columns arrive at distinct orders, cross-functional in origin and rigorous in derivation — five strata that cannot be swapped for one another.
 
-## Orders of features
+## The orders
 
 The chart already holds one. An instrument reads another, in units. A clinician has already collapsed a third to a bit. A protocol scores a fourth. The patient reports the fifth.
 
@@ -52,7 +52,7 @@ f1_val <- 2 * (precision_val * recall_val) / (precision_val + recall_val)
 
 Missed cases fall from 51 to 16, and false positives rise from 48 to 97.
 
-## The ranking returns the orders
+## The importance ranking
 
 <figure class="figure">
   <img src="/assets/projects/alzheimers-importance.png" alt="Mean decrease in accuracy by feature: FunctionalAssessment 362.91, ADL 334.87, MMSE 267.28, MemoryComplaints 266.71, BehavioralProblems 196.24, PatientID 101.63, Age 4.35, EducationLevel 3.85" loading="lazy" decoding="async" />
@@ -61,7 +61,7 @@ Missed cases fall from 51 to 16, and false positives rise from 48 to 97.
 
 Sorted by mean decrease in accuracy, the columns come back by proximity to the label rather than by clinical interest. The three scored instruments and the two reports sit on top because the label was reached from those five questions. A screen built from them is not predicting disease; it is re-deriving a referral a clinician already made, faster, with the cutoff moved.
 
-The pink bar is `PatientID`: 101.63, above every demographic and every lab value, and a row number. Correlation with the label is 0.04; the class means sit 53 IDs apart against standard deviations near 620. A monotone integer splits apart anyway, and permuting that column destroys the splits, so it scores. Permutation importance prices the splits a column bought, not the patient in front of you.
+The pink bar is `PatientID`: 101.63, above every demographic and every lab value, and a row number. Correlation with the label is 0.04; the class means sit 53 IDs apart against standard deviations near 620. A monotone integer splits apart anyway, and permuting that column destroys the splits, so it scores. Permutation importance prices the splits a column bought, not the patient those splits describe.
 
 Below the fifth rank sits the ground where the model would have had to learn something, and it did not. Age and education land 83 times further down. `FamilyHistoryAlzheimers`, the risk factor the literature names first, comes out at −0.62 — below zero, so the trees did better with it scrambled. Depression and head injury land beside it. That is the expected result when the target is a function of the instruments: the real risk factors are in the data, and the label holds nothing for them to correlate with.
 
