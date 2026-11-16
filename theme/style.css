@@ -558,40 +558,6 @@ pre.astro-code code {
   font-size: 0.9em;
 }
 
-.post-chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 1.75rem 0 1rem;
-  overflow: visible;
-}
-
-.post-chart .bar-baseline {
-  fill: currentColor;
-  opacity: 0.3;
-}
-
-.post-chart .bar-optimized {
-  fill: currentColor;
-}
-
-.post-chart .chart-text {
-  fill: currentColor;
-  font-family: system-ui, sans-serif;
-  font-size: 11px;
-}
-
-.post-chart .chart-value {
-  font-size: 10px;
-  opacity: 0.8;
-}
-
-.post-chart .chart-grid line {
-  stroke: currentColor;
-  stroke-width: 1;
-  opacity: 0.16;
-}
-
 :not(pre) > code {
   padding: 0.1em 0.35em;
   border: 1px solid var(--rule);
