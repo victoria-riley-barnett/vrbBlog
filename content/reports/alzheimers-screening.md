@@ -1,26 +1,28 @@
 ---
 title: 'Screening for Alzheimer’s with a random forest'
-description: 'A recall-optimized screen on inherited clinical labels: what the class cutoff buys, and what the importance ranking is really measuring.'
+description: 'A recall-optimized screen on inherited clinical labels: the cost of the cutoff, and the derivation the ranking returns.'
 project: 'alzheimers-screening'
 source: 'https://github.com/victoria-riley-barnett/r-alzheimers-rf/blob/main/report.md'
 ---
-Random forest screen for Alzheimer's on 2,149 public synthetic records: 34 feature columns against one label, 1,389 negative and 760 positive. Accuracy was never the constraint, since a missed case costs a diagnosis, so the positive class gets a lower cutoff: 0.7/0.3 instead of 0.5/0.5.
+Random forest screen for Alzheimer's on 2,149 public synthetic records: thirty-four columns against one label, 1,389 negative to 760 positive. A missed case costs a diagnosis and a positive flag costs a follow-up, so accuracy was never the constraint. The positive class gets the lower cutoff, 0.7/0.3.
+
+The data is an exercise in representation design before it is a screening result, and the forest is the load-bearing choice in it. Its columns arrive at distinct orders, cross-functional in origin and rigorous in derivation — five strata that cannot be swapped for one another.
 
 ## Orders of features
 
-The columns are not one feature space. They sit at different distances from the label: things the chart already has, things a device measured, things a clinician already judged, things a protocol scored, things a patient reported. In that order:
+The chart already holds one. An instrument reads another, in units. A clinician has already collapsed a third to a bit. A protocol scores a fourth. The patient reports the fifth.
 
-| Order | What the value is | Columns | Best MDA |
-| --- | --- | --- | --- |
-| given | what the chart already has | `Age`, `Gender`, `Ethnicity`, `EducationLevel` | 4.35 |
-| measured | a reading, in units | `BMI`, `SystolicBP`, `DiastolicBP`, `CholesterolTotal`, `CholesterolLDL`, `CholesterolHDL`, `CholesterolTriglycerides`, `SleepQuality`, `DietQuality`, `PhysicalActivity`, `Smoking`, `AlcoholConsumption` | 2.81 |
-| held | a judgment, already a bit | `FamilyHistoryAlzheimers`, `CardiovascularDisease`, `Diabetes`, `Depression`, `HeadInjury`, `Hypertension` | 2.19 |
-| scored | a protocol composite | `MMSE`, `FunctionalAssessment`, `ADL` | 362.91 |
-| reported | an elicited symptom | `MemoryComplaints`, `BehavioralProblems`, `Confusion`, `Disorientation`, `PersonalityChanges`, `DifficultyCompletingTasks`, `Forgetfulness` | 266.71 |
+| Order | Columns |
+| --- | --- |
+| given | `Age`, `Gender`, `Ethnicity`, `EducationLevel` |
+| measured | `BMI`, `SystolicBP`, `DiastolicBP`, `CholesterolTotal`, `CholesterolLDL`, `CholesterolHDL`, `CholesterolTriglycerides`, `SleepQuality`, `DietQuality`, `PhysicalActivity`, `Smoking`, `AlcoholConsumption` |
+| held | `FamilyHistoryAlzheimers`, `CardiovascularDisease`, `Diabetes`, `Depression`, `HeadInjury`, `Hypertension` |
+| scored | `MMSE`, `FunctionalAssessment`, `ADL` |
+| reported | `MemoryComplaints`, `BehavioralProblems`, `Confusion`, `Disorientation`, `PersonalityChanges`, `DifficultyCompletingTasks`, `Forgetfulness` |
 
-Two columns are left over, and neither is an observation: `DoctorInCharge` is constant across all 2,149 rows, and `PatientID` is a row number.
+Thirty-two of the thirty-four columns. The two left over are identifiers rather than observations: `DoctorInCharge` is constant across all 2,149 rows, and `PatientID` is a row number.
 
-A forest is the right architecture for that spread because it never asks the columns to be commensurable. Each split reads one column, so a 0/1 flag and a 0-30 instrument are the same kind of object to a tree, and nothing needs rescaling or encoding first. The same property is what makes the ensemble legible: it averages thousands of greedy splits, so any one column's contribution can be priced on its own. That price is the last column of the table above, and it is where this stops being about Alzheimer's.
+A forest takes that spread without being told about it. Each split reads one column, so a 0/1 flag and a 0-30 instrument are the same object to a tree, and nothing needs rescaling or encoding first. The algebraic combination that makes the model work is the same property that makes it legible: any one column's contribution can be priced on its own afterwards.
 
 ## The cutoff
 
@@ -50,19 +52,17 @@ f1_val <- 2 * (precision_val * recall_val) / (precision_val + recall_val)
 
 Missed cases fall from 51 to 16, and false positives rise from 48 to 97.
 
-## What the ranking measures
+## The ranking returns the orders
 
 <figure class="figure">
   <img src="/assets/projects/alzheimers-importance.png" alt="Mean decrease in accuracy by feature: FunctionalAssessment 362.91, ADL 334.87, MMSE 267.28, MemoryComplaints 266.71, BehavioralProblems 196.24, PatientID 101.63, Age 4.35, EducationLevel 3.85" loading="lazy" decoding="async" />
   <figcaption class="figure-caption">Eight of the 34 columns. The rest sit between 2.68 and −4.02.</figcaption>
 </figure>
 
-Read the top five as one derivation, not five discoveries. `FunctionalAssessment`, `ADL` and `MMSE` are scored instruments: each is already a composite of many observations, produced by a protocol, on a bounded scale. `MemoryComplaints` and `BehavioralProblems` are reports the same appointment elicits. The label was reached from this same set of questions, so a screen built out of these columns is not predicting disease; it is re-deriving a referral a clinician already made, faster and with the cutoff moved.
+Sorted by mean decrease in accuracy, the columns come back by proximity to the label rather than by clinical interest. The three scored instruments and the two reports sit on top because the label was reached from those five questions. A screen built from them is not predicting disease; it is re-deriving a referral a clinician already made, faster, with the cutoff moved.
 
-The pink bar is `PatientID`, and it is the clearest thing on the chart. It scores 101.63, ahead of every demographic and every lab value, and it is a row number: correlation with the label is 0.04, and the two class means sit 53 IDs apart against standard deviations around 620. The forest splits a monotone integer apart anyway, and permuting that column destroys those splits, so it scores. Permutation importance prices what a column bought the trees, not what it tells you about a patient.
+The pink bar is `PatientID`: 101.63, above every demographic and every lab value, and a row number. Correlation with the label is 0.04; the class means sit 53 IDs apart against standard deviations near 620. A monotone integer splits apart anyway, and permuting that column destroys the splits, so it scores. Permutation importance prices the splits a column bought, not the patient in front of you.
 
-Below the fifth rank is where the model would have had to learn something, and it did not. Age and education sit 83 times below the top. `FamilyHistoryAlzheimers`, the risk factor the clinical literature names first, comes out at −0.62: below zero, meaning the tree did worse with it than with it scrambled. Depression and head injury land in the same place. That is what to expect when the target is a function of the instruments. The genuine risk factors are all in the data, and there is nothing in the label for them to correlate with.
+Below the fifth rank sits the ground where the model would have had to learn something, and it did not. Age and education land 83 times further down. `FamilyHistoryAlzheimers`, the risk factor the literature names first, comes out at −0.62 — below zero, so the trees did better with it scrambled. Depression and head injury land beside it. That is the expected result when the target is a function of the instruments: the real risk factors are in the data, and the label holds nothing for them to correlate with.
 
-## What the screen is
-
-None of that makes an instrument-only screen useless. Those are the questions a first appointment asks anyway, and a model can apply them at a consistency and a volume no clinic staffs for. But the claim has to be the narrow one: the cutoff bought recall, and the importance hierarchy is legible enough to show why. What it did not show is that either would survive a change of dataset, because what the model learned is a derivation we were handed, not a disease.
+None of this makes an instrument-only screen useless. Those are the questions a first appointment asks anyway, and a model applies them at a consistency and a volume no clinic staffs for. The claim has to stay narrow, though. The cutoff bought recall, and the ranking is legible enough to show why neither number should survive a change of dataset. The derivation is inherited. The disease is not in it.
