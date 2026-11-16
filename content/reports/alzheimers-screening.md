@@ -1,28 +1,22 @@
 ---
-title: 'Screening for Alzheimer’s with a random forest'
-description: 'A recall-optimized screen on inherited clinical labels: the cost of the cutoff, and the derivation the ranking returns.'
+title: 'A random forest over synthetic Alzheimer’s records'
+description: 'Five intake columns reproduce the diagnosis in a synthetic Alzheimer’s dataset; the cutoff and the importance ranking measure how far that reproduction carries.'
 project: 'alzheimers-screening'
 source: 'https://github.com/victoria-riley-barnett/r-alzheimers-rf/blob/main/report.md'
 ---
-Random forest screen for Alzheimer's on 2,149 public synthetic records: thirty-four columns against one label, 1,389 negative to 760 positive. A missed case costs a diagnosis and a positive flag costs a follow-up, so accuracy was never the constraint. The positive class gets the lower cutoff, 0.7/0.3.
+The dataset is Rabie El Kharoua's public Alzheimer's set: 2,149 synthetic patient records, thirty-four feature columns and one label. Six records sit out of scoring, leaving 2,143 scored out of bag, 1,386 negative and 757 positive.
 
-The data is an exercise in representation design before it is a screening result, and the forest is the load-bearing choice in it. Its columns arrive at distinct orders, cross-functional in origin and rigorous in derivation — five strata that cannot be swapped for one another.
+Five columns reproduce the label on their own. A forest trained only on `FunctionalAssessment`, `ADL`, `MMSE`, `MemoryComplaints` and `BehavioralProblems` reaches 94.17% out-of-bag accuracy. All thirty-four columns reach 94.73%. Without those five, the same model falls to 42.04% and flags 1,099 of 1,386 healthy records.
 
-## The orders
+So the label is a rule over the intake instruments, and the forest recovers the rule.
 
-The chart already holds one. An instrument reads another, in units. A clinician has already collapsed a third to a bit. A protocol scores a fourth. The patient reports the fifth.
+## The columns
 
-| Order | Columns |
-| --- | --- |
-| given | `Age`, `Gender`, `Ethnicity`, `EducationLevel` |
-| measured | `BMI`, `SystolicBP`, `DiastolicBP`, `CholesterolTotal`, `CholesterolLDL`, `CholesterolHDL`, `CholesterolTriglycerides`, `SleepQuality`, `DietQuality`, `PhysicalActivity`, `Smoking`, `AlcoholConsumption` |
-| held | `FamilyHistoryAlzheimers`, `CardiovascularDisease`, `Diabetes`, `Depression`, `HeadInjury`, `Hypertension` |
-| scored | `MMSE`, `FunctionalAssessment`, `ADL` |
-| reported | `MemoryComplaints`, `BehavioralProblems`, `Confusion`, `Disorientation`, `PersonalityChanges`, `DifficultyCompletingTasks`, `Forgetfulness` |
+Thirty-two columns are observations, arriving in five kinds. Four come from the chart: age, gender, ethnicity, education. Twelve are measured: BMI, systolic and diastolic pressure, four cholesterol values, sleep quality, diet quality, physical activity, smoking, alcohol. Six are clinical flags already reduced to yes or no: family history, cardiovascular disease, diabetes, depression, head injury, hypertension. Three are protocol scores: MMSE, FunctionalAssessment, ADL. Seven are patient reports: memory complaints, behavioral problems, confusion, disorientation, personality changes, difficulty completing tasks, forgetfulness.
 
-Thirty-two of the thirty-four columns. The two left over are identifiers rather than observations: `DoctorInCharge` is constant across all 2,149 rows, and `PatientID` is a row number.
+A forest takes that spread as given. Each split reads one column, so a 0/1 flag and a 0-30 instrument are the same object to a tree, and no rescaling precedes the fit.
 
-A forest takes that spread without being told about it. Each split reads one column, so a 0/1 flag and a 0-30 instrument are the same object to a tree, and nothing needs rescaling or encoding first. The algebraic combination that makes the model work is the same property that makes it legible: any one column's contribution can be priced on its own afterwards.
+Two columns are identifiers. `DoctorInCharge` holds one value across all 2,149 rows. `PatientID` is a row number.
 
 ## The cutoff
 
@@ -45,12 +39,14 @@ f1_val <- 2 * (precision_val * recall_val) / (precision_val + recall_val)
 
 | Metric | 0.5 / 0.5 | 0.7 / 0.3 | Change |
 | --- | --- | --- | --- |
-| Accuracy | 95.38 | 94.73 | −0.65 |
-| Recall | 93.26 | 97.89 | +4.63 |
-| Precision | 93.63 | 88.42 | −5.21 |
-| F1 | 93.44 | 92.92 | −0.52 |
+| Accuracy | 95.05 | 94.73 | −0.32 |
+| Recall | 91.81 | 97.89 | +6.08 |
+| Precision | 94.05 | 88.42 | −5.63 |
+| F1 | 92.91 | 92.92 | +0.01 |
 
-Missed cases fall from 51 to 16, and false positives rise from 48 to 97.
+One forest, both cutoffs, out of bag. The grid search scores candidates by recall, which returns 0.7/0.3 at mtry 10 and ntree 3000. Scored by accuracy, the same search keeps the balanced threshold.
+
+The cutoff buys 46 cases and sells 53 healthy records. Recall moves from 91.81 to 97.89; accuracy gives up 0.32 points. At 0.7/0.3 the forest misses 16 of 757 positives and flags 97 of 1,386 healthy records, 7.0%, one follow-up for every fourteen patients screened clear.
 
 ## The importance ranking
 
@@ -59,10 +55,12 @@ Missed cases fall from 51 to 16, and false positives rise from 48 to 97.
   <figcaption class="figure-caption">Eight of the 34 columns. The rest sit between 2.68 and −4.02.</figcaption>
 </figure>
 
-Sorted by mean decrease in accuracy, the columns come back by proximity to the label rather than by clinical interest. The three scored instruments and the two reports sit on top because the label was reached from those five questions. A screen built from them is not predicting disease; it is re-deriving a referral a clinician already made, faster, with the cutoff moved.
+Ranked by mean decrease in accuracy, the top five are three protocol scores and two patient reports: the same five that carry the label alone. `PatientID` ranks sixth, above every demographic and every lab value.
 
-The pink bar is `PatientID`: 101.63, above every demographic and every lab value, and a row number. Correlation with the label is 0.04; the class means sit 53 IDs apart against standard deviations near 620. A monotone integer splits apart anyway, and permuting that column destroys the splits, so it scores. Permutation importance prices the splits a column bought, not the patient those splits describe.
+`PatientID` is a row number, unique from 4,751 to 6,899, correlated with the label at 0.041. Permutation importance prices the splits a column bought. A monotone integer splits cleanly, so scrambling it destroys real splits, and the column scores. No patient information enters that number.
 
-Below the fifth rank sits the ground where the model would have had to learn something, and it did not. Age and education land 83 times further down. `FamilyHistoryAlzheimers`, the risk factor the literature names first, comes out at −0.62 — below zero, so the trees did better with it scrambled. Depression and head injury land beside it. That is the expected result when the target is a function of the instruments: the real risk factors are in the data, and the label holds nothing for them to correlate with.
+Below the top five the scores collapse: age 4.35, education 3.85, hypertension 2.19, family history −0.62, head injury −2.67, depression −2.85. On 2,143 records none of those separates from zero. That is the ablation seen from the other side: the label holds nothing for them to explain, and the forest finds nothing.
 
-None of this makes an instrument-only screen useless. Those are the questions a first appointment asks anyway, and a model applies them at a consistency and a volume no clinic staffs for. The claim has to stay narrow, though. The cutoff bought recall, and the ranking is legible enough to show why neither number should survive a change of dataset. The derivation is inherited. The disease is not in it.
+The model recovers a rule, not a disease. Its contribution is consistency: the same five questions and the same cutoff applied to every record, without fatigue or drift.
+
+Built as a three-person CSC 659 project at SF State, Summer 2025, which I led.
