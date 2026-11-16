@@ -12,7 +12,6 @@ One forest, two cutoffs. At 0.5/0.5 accuracy is 95.05, recall 91.81, precision 9
 
 <figure class="figure">
   <img src="/assets/projects/alzheimers-importance.png" alt="Mean decrease in accuracy by feature: FunctionalAssessment 362.91, ADL 334.87, MMSE 267.28, MemoryComplaints 266.71, BehavioralProblems 196.24, PatientID 101.63, Age 4.35, EducationLevel 3.85" loading="lazy" decoding="async" />
-  <figcaption class="figure-caption">Mean decrease in accuracy, eight of the 34 columns.</figcaption>
 </figure>
 
 `PatientID` ranks sixth at 101.63, ahead of every column above. It is a row number: 4,751 to 6,899, unique, correlated with the label at 0.041. Below it everything sits between 2.68 and −4.02, which on 2,143 records is zero.

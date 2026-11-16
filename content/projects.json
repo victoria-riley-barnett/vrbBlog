@@ -34,7 +34,7 @@
     "order": 4,
     "title": "Alzheimer’s screening experiment",
     "repo": "r-alzheimers-rf",
-    "summary": "A random forest classifier that cut missed Alzheimer’s diagnoses from 62 to 16 (74% fewer) by moving the decision threshold, for a third of a point of accuracy.",
+    "summary": "A random forest screen on public synthetic Alzheimer’s records, tuned for recall rather than accuracy.",
     "paragraphs": [
       "An experiment in R that trains a random forest on clinical data to identify likely Alzheimer’s diagnoses.",
       "In an experimental screening setting, we determined a missed case has a far steeper human cost than the model occasionally suggesting unneeded screenings, and found a recall-optimized model that outperformed our literature review baseline."
