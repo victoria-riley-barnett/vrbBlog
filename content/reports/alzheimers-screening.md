@@ -55,9 +55,9 @@ The cutoff buys 46 cases and sells 53 healthy records. Recall moves from 91.81 t
   <figcaption class="figure-caption">Eight of the 34 columns. The rest sit between 2.68 and −4.02.</figcaption>
 </figure>
 
-Ranked by mean decrease in accuracy, the top five are three protocol scores and two patient reports: the same five that carry the label alone. `PatientID` ranks sixth, above every demographic and every lab value.
+`PatientID` ranks sixth in mean decrease in accuracy, above every demographic and every lab value. The five above it are three protocol scores and two patient reports, the columns that already reproduce the label.
 
-`PatientID` is a row number, unique from 4,751 to 6,899, correlated with the label at 0.041. Permutation importance prices the splits a column bought. A monotone integer splits cleanly, so scrambling it destroys real splits, and the column scores. No patient information enters that number.
+It is a row number, unique from 4,751 to 6,899, correlated with the label at 0.041. Permutation importance prices the splits a column bought. A monotone integer splits cleanly, so scrambling it destroys real splits, and the column scores. No patient information enters that number.
 
 Below the top five the scores collapse: age 4.35, education 3.85, hypertension 2.19, family history −0.62, head injury −2.67, depression −2.85. On 2,143 records none of those separates from zero. The label holds nothing for those columns to explain, and the forest finds nothing.
 
