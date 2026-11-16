@@ -1,12 +1,23 @@
 ---
 title: 'Auto Child Education'
-description: 'The scoring behind a Europa Universalis V mod that assigns each child an education from their traits.'
+description: 'The scoring behind a Europa Universalis V mod: recovering base aptitude, resolving the ties, and keeping a monthly pass cheap.'
 project: 'auto-child-education'
 ---
 
-A Europa Universalis V mod that assigns every child the education matching their strongest aptitude modifier, so I never have to pick one by hand. It has about 24,500 Steam Workshop subscribers.
+A Europa Universalis V mod that assigns each child the education matching their strongest aptitude modifier. About 25,000 Steam Workshop subscribers.
 
-Each education is worth a bonus to the stats it teaches, so a child already sitting in administrative education reads as talented at administration. The monthly pass strips the current education's bonus off first and compares what is left:
+## The base modifiers
+
+Every education pays a bonus into the stats it teaches, so a child already sitting in one is scored as talented at it:
+
+| Education | ADM | DIP | MIL |
+| --- | --- | --- | --- |
+| administrative | +0.75 | +0.25 | +0.25 |
+| diplomatic | +0.25 | +0.75 | +0.25 |
+| military | +0.25 | +0.25 | +0.75 |
+| balanced | +0.50 | +0.50 | +0.50 |
+
+The pass subtracts that contribution before it compares anything. Otherwise the education a child already holds is the strongest evidence that it is the right one:
 
 ```clausewitz
 # Compute base modifiers by removing current education bonuses
@@ -18,7 +29,11 @@ if = {
 }
 ```
 
-With the base modifiers recovered, the comparison is a ladder: three strict specialists, then the three two-way ties that traits like Ambitious (+0.33 ADM, +0.33 DIP), Gallant, and Shrewd produce, then the all-equal case. Ties resolve ADM > DIP > MIL rather than by whichever comparison happened to come first.
+One branch per education type, and a fallthrough that compares raw modifiers for children who have none yet.
+
+## The ladder
+
+Script has no sort over three values, so the comparison is a ladder: three strict specialists, then the three two-way ties the trait table actually produces — `Ambitious` at +0.33 ADM and +0.33 DIP, `Gallant` at DIP/MIL, `Shrewd` at MIL/ADM — then the all-equal branch. Ties resolve ADM, then DIP, then MIL, so the outcome does not depend on the order the branches are written:
 
 ```clausewitz
 # 1. Clear ADM specialist
@@ -39,7 +54,9 @@ else_if = {
 }
 ```
 
-Prodigy, gifted, slow, and idiot move all three stats equally, so they carry no signal and land in the all-equal branch. Sending all of them to the same education would be an arbitrary choice made hundreds of times a campaign, so they rotate through ADM, DIP, MIL off a counter on the country:
+## Generalists
+
+`Prodigy`, `Gifted`, `Slow` and `Idiot` move all three stats by the same amount, so every comparison ties and they arrive at the all-equal branch with nothing to separate them. Sending all of them to one education is the same arbitrary choice a few hundred times a campaign, so they rotate:
 
 ```clausewitz
 owner = {
@@ -51,7 +68,9 @@ owner = {
 }
 ```
 
-The pass hangs off the country monthly pulse, which is the kind of hook that gets expensive later in a campaign. It skips AI countries at the trigger, and marks each child once processed, so a child is evaluated on the month its traits are revealed and never again:
+## The monthly pass
+
+The pass hangs off the country monthly pulse, which is the hook that has to survive a campaign a century deep, when the court is far larger than the early game ever tests. Two things hold the per-month cost down: the trigger refuses AI countries outright, and each child is marked `ace_processed` once handled, so it is evaluated on the month its traits appear and never again:
 
 ```clausewitz
 ace_monthly_check = {
@@ -74,4 +93,4 @@ ace_monthly_check = {
 }
 ```
 
-Per-month work is proportional to children whose traits are new, not to the size of the court. Heirs, crown estate children, and prodigies stay behind toggles, along with the option to put heirs and crown estate children into expensive education.
+Per-month work tracks children whose traits are new, not the size of the court. What it will not do is overrule a choice made deliberately: heirs, crown estate children and prodigies sit behind toggles, and an existing expensive or orthodox education is never overwritten.
