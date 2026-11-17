@@ -28,18 +28,13 @@ export async function getPublishedPosts() {
     slugs.add(slug);
     const date = postDate(post);
     if (!post.data.title || !post.data.slug || !date) {
-      throw new Error(`Post ${slug} needs a title, slug, and date; work in progress belongs in drafts/.`);
+      throw new Error(`Post ${slug} needs a title, slug, and date.`);
     }
     if (Number.isNaN(date.valueOf())) throw new Error(`Invalid date for post: ${slug}`);
   }
   return posts.sort(
     (a, b) => (postDate(b)?.valueOf() || 0) - (postDate(a)?.valueOf() || 0) || postSlug(a).localeCompare(postSlug(b))
   );
-}
-
-export async function getDraftPosts() {
-  const posts = (await getCollection('drafts')) as unknown as Post[];
-  return posts.sort((a, b) => postSlug(a).localeCompare(postSlug(b)));
 }
 
 export function formatDate(date: Date) {

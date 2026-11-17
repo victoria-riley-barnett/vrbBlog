@@ -8,7 +8,9 @@ export interface Project {
   repo?: string;
   site?: string;
   paragraphs?: string[];
-  image?: { src: string; alt: string; fit?: 'cover' | 'contain' };
+  posts?: { slug: string; title: string }[];
+  image?: { src: string; alt: string; description?: string; fit?: 'cover' | 'contain' };
+  pages?: string;
 }
 
 export const projects = data as Project[];

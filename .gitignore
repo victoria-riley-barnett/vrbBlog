@@ -31,6 +31,5 @@ pnpm-debug.log*
 .github/copilot-instructions.md
 CONSIDERATIONS.md
 
-# drafts stay local
-drafts/*
-!drafts/.gitkeep
+# drafts stay local; working copies live outside this repo
+/drafts

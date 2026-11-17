@@ -16,14 +16,24 @@ const href = brief ? (projectRepo(project) ?? project.site) : projectHref(projec
     {href ? <a href={href}>{project.title}</a> : project.title}
   </h2>
   <p class="entry-summary">{project.summary}</p>
+  {project.pages && (
+    <p class="chips entry-chips">
+      <a class="chip" href={project.pages}>Live demo</a>
+    </p>
+  )}
   {!brief && project.image && (
-    <img
-      class="entry-figure"
-      src={project.image.src}
-      alt={project.image.alt}
-      data-fit={project.image.fit}
-      loading="lazy"
-      decoding="async"
-    />
+    <figure class="entry-media">
+      <img
+        class="entry-figure"
+        src={project.image.src}
+        alt={project.image.alt}
+        data-fit={project.image.fit}
+        loading="lazy"
+        decoding="async"
+      />
+      {project.image.description && (
+        <figcaption class="entry-caption">{project.image.description}</figcaption>
+      )}
+    </figure>
   )}
 </article>

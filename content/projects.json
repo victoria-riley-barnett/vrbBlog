@@ -13,12 +13,7 @@
       "src": "/assets/projects/koreader-tailscale.png",
       "alt": "Tailscale plugin menu in KOReader on an e-reader",
       "description": "The plugin's menu on a Kindle, with a Connected status line over Network setup, Status, Install/Update Tailscale, and Plugin config."
-    },
-    "posts": [
-      { "slug": "library-why", "title": "Syncthing on an e-reader" },
-      { "slug": "tailnet-how", "title": "Tailscale from the admin console" },
-      { "slug": "app-tutorial", "title": "Tailscale on the reader" }
-    ]
+    }
   },
   {
     "slug": "serialpm",

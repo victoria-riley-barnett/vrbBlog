@@ -196,27 +196,45 @@ main > h1:first-child {
 }
 
 .feed-entry {
-  padding: 1.5rem 0;
+  padding: .4rem 0;
+}
+
+.entry-media {
+  margin: 1.1rem 0 0;
 }
 
 .entry-figure {
   display: block;
   width: 100%;
   height: clamp(7rem, 17vw, 10rem);
-  margin-top: 1.1rem;
   object-fit: cover;
   object-position: top;
   border-radius: 3px;
   background: var(--rule);
 }
 
+/* Art that would letterbox sits at the left edge at its own width, not centered. */
 .entry-figure[data-fit="contain"] {
+  width: auto;
   object-fit: contain;
   background: none;
 }
 
+.entry-caption,
+.project-caption {
+  margin: 0.45rem 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.entry-caption {
+  max-width: 30rem;
+}
+
 .feed-entry[data-featured] {
-  padding: 2rem 0;
+  padding: 1.25rem 0;
 }
 
 .feed-entry h2 a {
@@ -238,7 +256,8 @@ main > h1:first-child {
 
 .feed-intro {
   padding: 1rem 0 1.6rem;
-  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .feed-about {
@@ -252,6 +271,15 @@ main > h1:first-child {
 
 .feed-intro .prose > :last-child {
   margin-bottom: 0;
+}
+
+.feed-about .prose > * + * {
+  margin-top: 0.65rem;
+}
+
+.feed-about .prose > h3,
+.feed-about .prose > h4 {
+  margin-top: 1rem;
 }
 
 @media (min-width: 48rem) {
@@ -297,6 +325,7 @@ main > h1:first-child {
 .entry-meta {
   margin: 0;
   font-size: 0.85rem;
+  color: #a6adc8;
 }
 
 .entry-summary {
@@ -313,7 +342,10 @@ main > h1:first-child {
   width: 100%;
   max-width: 22rem;
   height: auto;
-  margin: 1.25rem 0;
+}
+
+.project-caption {
+  max-width: 22rem;
 }
 
 .chips {
@@ -321,6 +353,10 @@ main > h1:first-child {
   flex-wrap: wrap;
   gap: 0.4rem;
   margin: 1.25rem 0 0;
+}
+
+.entry-chips {
+  margin: 0.75rem 0 0;
 }
 
 .chip {
