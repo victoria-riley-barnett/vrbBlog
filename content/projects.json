@@ -67,13 +67,15 @@
     "order": 5,
     "title": "geomat",
     "repo": "geomat",
-    "summary": "A MapLibre GL map of historical borders, with a timeline from late feudalism to the Cold War.",
+    "summary": "A MapLibre atlas of Central Europe, 1450–1980, in eight periods: every period's borders labelled surveyed or proxy, and a GDP-per-capita layer labelled as an estimate.",
+    "site": "https://geomat.vb4r.com",
     "paragraphs": [
-      "A MapLibre GL map with historical boundaries and a timeline from late feudalism to the Cold War. I really like playing with Google Maps & Earth, but I kind of want something like that for history & geography. I played with that idea a bit here."
+      "Eight periods from 1450 to 1980, built with Astro and deployed on Cloudflare Workers. Each period states whether its borders are surveyed for that year or a neighbouring year standing in, and a GDP-per-capita layer from the Maddison Project (via Our World in Data) puts one point per country per period, labelled as an estimate with the year each value belongs to.",
+      "The reading panel quotes public Wikipedia extracts composed at build time, each card linking the exact revision it came from (CC BY-SA 4.0). Choosing the extracts was the editorial work; the sentences are quoted."
     ],
     "image": {
       "src": "/assets/projects/geomat.jpg",
-      "alt": "geomat map showing Cold War division, 1980"
+      "alt": "geomat at 1914: surveyed borders across Central Europe, the period timeline, and GDP-per-capita points"
     }
   },
   {
