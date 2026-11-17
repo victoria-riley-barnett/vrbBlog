@@ -1,117 +1,128 @@
 [
   {
     "slug": "koreader-tailscale",
-    "order": 3,
+    "order": 1,
     "title": "Tailscale for KOReader",
     "repo": "koreader-tailscale",
     "summary": "A KOReader plugin that runs a full Tailscale node inside the e-reader’s embedded runtime, so Syncthing, SSH, and OPDS keep working across networks.",
     "paragraphs": [
       "Many e-reader sync tools only work on a local network, which is awkward when your books live on a server at home. This plugin runs Tailscale inside KOReader, so the reader keeps a permanent Tailscale IP on any Wi-Fi network and Syncthing, SSH, or OPDS keep working.",
-      "My own testing has been on Kindle, but there are many platforms KoReader supports, and often it's only a matter of small file path fixes and library dependencies to get them working. Reported support has grown to include Kobo, Onyx, and Pocketbook."
+      "My own testing has been on Kindle. KOReader supports many platforms, and in most cases the remaining work is small path fixes and library dependencies; reported support now includes Kobo, Onyx, and Pocketbook."
     ],
     "image": {
       "src": "/assets/projects/koreader-tailscale.png",
-      "alt": "Tailscale plugin menu in KOReader on an e-reader"
-    }
+      "alt": "Tailscale plugin menu in KOReader on an e-reader",
+      "description": "The plugin's menu on a Kindle, with a Connected status line over Network setup, Status, Install/Update Tailscale, and Plugin config."
+    },
+    "posts": [
+      { "slug": "library-why", "title": "Syncthing on an e-reader" },
+      { "slug": "tailnet-how", "title": "Tailscale from the admin console" },
+      { "slug": "app-tutorial", "title": "Tailscale on the reader" }
+    ]
   },
   {
     "slug": "serialpm",
-    "order": 8,
+    "order": 7,
     "title": "SerialPM",
     "repo": "serialpm",
     "summary": "A project management app with a visual timeline, built as an SF State capstone.",
     "paragraphs": [
-      "SerialPM covers organisations, projects, tasks, team management, and real-time chat, with a visual timeline at the centre of each project. Led our team through an entire SDLC exercise, from requirements gathering to deployment, and brought various levels of web developmentabstraction to the other members to facilitate their contributions.",
-      "The public repository is a front-end showcase. The backend and database were built using real AWS resourcing that I've since deprecated."
+      "SerialPM covers organizations, projects, tasks, team management, and real-time chat, with a visual timeline at the center of each project. I led the team through a full SDLC exercise, from requirements gathering to deployment, and walked the other members through the web development concepts their parts required.",
+      "The public repository is a front-end showcase. The backend and database ran on AWS resources I have since taken down."
     ],
     "image": {
       "src": "/assets/projects/serialpm.jpg",
-      "alt": "SerialPM project timeline view"
-    }
+      "alt": "SerialPM project timeline view",
+      "description": "The project view: a Website Redesign card with its start and end dates above a dated timeline, with the dashboard, organization, messages, and profile links in the top bar."
+    },
+    "pages": "https://victoria-riley-barnett.github.io/serialpm/"
   },
   {
     "slug": "alzheimers-screening",
-    "order": 4,
+    "order": 2,
     "title": "Alzheimer’s screening experiment",
     "repo": "r-alzheimers-rf",
-    "summary": "A random forest screen on public synthetic Alzheimer’s records, tuned for recall rather than accuracy.",
+    "summary": "A random forest screen on public synthetic Alzheimer’s records that cut missed diagnoses from 61 to 16 by shifting the decision threshold, at a cost of 0.42 accuracy points.",
     "paragraphs": [
       "An experiment in R that trains a random forest on clinical data to identify likely Alzheimer’s diagnoses.",
-      "In an experimental screening setting, we determined a missed case has a far steeper human cost than the model occasionally suggesting unneeded screenings, and found a recall-optimized model that outperformed our literature review baseline."
+      "In a screening setting a missed case costs far more than an unnecessary follow-up, so we optimized for recall instead of accuracy. The recall-tuned model beat the baseline we took from the literature."
     ],
     "image": {
       "src": "/assets/projects/alzheimers-rf.png",
       "alt": "Out-of-bag confusion matrix at the 0.7 / 0.3 cutoff: 16 missed diagnoses, 97 healthy records flagged, 94.7% accuracy",
+      "description": "The confusion matrix behind the numbers: 16 of 757 diagnosed records land in the healthy column, 97 of 1,386 healthy records are flagged, and accuracy lands at 94.7%.",
       "fit": "contain"
     }
   },
   {
     "slug": "auto-child-education",
-    "order": 6,
+    "order": 8,
     "title": "Auto Child Education",
     "repo": "autoChildEducation",
     "summary": "A Europa Universalis V mod that picks each child’s education from their traits.",
     "paragraphs": [
       "A mod for Europa Universalis V that removes the tedium of educating every child by hand. It scores each child’s traits and assigns the education that fits their strongest match.",
-      "I implemented the scoring model and tuned it against in-game behavior, using scripting to check for performance issues deeper into the games timeline (e.g., after 100 years of gameplay, there are *many* more children to manage). It has about 25,000 Steam Workshop subscribers."
+      "I implemented the scoring model and tuned it against in-game behavior, and scripted a check for performance problems deeper into a campaign, where after a hundred years there are far more children to manage. It has about 25,000 Steam Workshop subscribers."
     ],
     "site": "https://steamcommunity.com/sharedfiles/filedetails/?id=3607293096",
     "image": {
       "src": "/assets/projects/auto-child-education.png",
       "alt": "Auto Child Education cover art: an open book on a purple background above the words Auto Education",
+      "description": "The Workshop cover art: an open book resting on a closed one, on a purple field, above the words Auto Education.",
       "fit": "contain"
     }
   },
   {
     "slug": "geomat",
-    "order": 5,
+    "order": 4,
     "title": "geomat",
     "repo": "geomat",
-    "summary": "A MapLibre atlas of Central Europe, 1450–1980, in eight periods: every period's borders labelled surveyed or proxy, and a GDP-per-capita layer labelled as an estimate.",
+    "summary": "A MapLibre atlas of Central Europe, 1450–1980, in eight periods, with every period's borders labeled surveyed or proxy and a GDP-per-capita layer labeled as an estimate.",
     "site": "https://geomat.vb4r.com",
     "paragraphs": [
-      "Eight periods from 1450 to 1980, built with Astro and deployed on Cloudflare Workers. Each period states whether its borders are surveyed for that year or a neighbouring year standing in, and a GDP-per-capita layer from the Maddison Project (via Our World in Data) puts one point per country per period, labelled as an estimate with the year each value belongs to.",
-      "The reading panel quotes public Wikipedia extracts composed at build time, each card linking the exact revision it came from (CC BY-SA 4.0). Choosing the extracts was the editorial work; the sentences are quoted."
+      "Eight periods from 1450 to 1980, built with Astro and deployed on Cloudflare Workers. Each period states whether its borders are surveyed for that year or a nearby year standing in, and a GDP-per-capita layer from the Maddison Project (via Our World in Data) puts one point per country per period, labeled as an estimate with the year each value belongs to.",
+      "The reading panel quotes Wikipedia extracts assembled at build time, and each card links the revision it came from (CC BY-SA 4.0). Selecting the extracts was the editorial work; the sentences themselves are quoted."
     ],
     "image": {
       "src": "/assets/projects/geomat.jpg",
-      "alt": "geomat at 1914: surveyed borders across Central Europe, the period timeline, and GDP-per-capita points"
+      "alt": "geomat at 1914: surveyed borders across Central Europe, the period timeline, and GDP-per-capita points",
+      "description": "geomat centered on Central Europe in 1914: surveyed borders, a GDP-per-capita point at each capital, and the High Imperialism reading panel beside the 1450–1980 period strip."
     }
   },
   {
     "slug": "terminal-quotes",
-    "order": 9,
+    "order": 12,
     "title": "Terminal quotes",
     "repo": "Communism",
     "summary": "A Zsh startup plugin that prints a quote and ASCII art when a terminal opens."
   },
   {
     "slug": "cpp-coursework",
-    "order": 10,
+    "order": 11,
     "title": "C++ coursework",
     "repo": "cpp-code",
     "summary": "CS110B and CS110C coursework: homework, projects, and discussion code."
   },
   {
     "slug": "critique-of-the-gospel-history",
-    "order": 11,
+    "order": 10,
     "title": "Critique of the Gospel History of the Synoptics",
     "repo": "Critique-of-the-Gospel-History-of-the-Synoptics",
     "summary": "A machine translation of Bruno Bauer’s 1841 work of biblical criticism.",
     "paragraphs": [
       "A machine translation of Bruno Bauer’s Kritik der evangelischen Geschichte der Synoptiker, a foundational text in German higher criticism.",
-      "The translation is offered for study and is credited with thanks to Vridar and Neil Godfrey."
+      "The translation is offered for study, with thanks to Vridar and Neil Godfrey."
     ]
   },
   {
     "slug": "d2r-reimagined-mod",
-    "order": 12,
+    "order": 9,
     "title": "Diablo II: Reimagined",
     "repo": "d2r-reimagined-mod",
-    "summary": "Contributed to a large community-driven mod for Diablo II: Resurrected that exhaustively brought modern ARPG mechanics to a Blizzard classic.",
+    "summary": "Contributed to a community mod for Diablo II: Resurrected that brought modern ARPG mechanics to a Blizzard classic.",
     "site": "https://www.d2r-reimagined.com/",
     "paragraphs": [
-      "To do so, we worked with extremely old windows tooling and binaries; the lead developer has reverse engineered the game to a remarkable degree. I contributed to the mods item & rarity systems, helped move a 'corruption' mechanic into the mod that dynamically alters item properties (complexity never intended in the original), and maintained a rapid configuration system on the Discord for tech-literate users who wanted to customize their experience without touching legacy tooling. The mod has about 328,000 Nexus Mods downloads & 1,722 endorsements."
+      "The work runs on very old Windows tooling and binaries; the lead developer has reverse engineered the game to a remarkable degree. I worked on the mod's item and rarity systems, helped bring a corruption mechanic into the mod that alters item properties in ways the original never allowed, and maintained a configuration system on Discord so users could customize their setup without touching the legacy tooling. The mod has about 328,000 Nexus Mods downloads and 1,722 endorsements."
     ]
   },
   {
