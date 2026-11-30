@@ -15,10 +15,6 @@ export function postTitle(post: Post) {
   return post.data.title || postSlug(post);
 }
 
-export function tagSlug(tag: string) {
-  return tag.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
 export async function getPublishedPosts() {
   const posts: Post[] = await getCollection('posts');
   const slugs = new Set<string>();

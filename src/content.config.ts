@@ -18,15 +18,6 @@ const posts = defineCollection({
   schema: postSchema,
 });
 
-const pages = defineCollection({
-  loader: glob({ pattern: '*.{md,mdx}', base: './content/pages' }),
-  schema: z.object({
-    title: z.string(),
-    slug: z.string(),
-    description: z.string(),
-  }),
-});
-
 const reports = defineCollection({
   loader: glob({ pattern: '*.md', base: './content/reports' }),
   schema: z.object({
@@ -37,4 +28,4 @@ const reports = defineCollection({
   }),
 });
 
-export const collections = { posts, pages, reports };
+export const collections = { posts, reports };

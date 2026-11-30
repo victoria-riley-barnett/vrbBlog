@@ -76,8 +76,6 @@ a {
 
 .page-layout {
   --pad: clamp(1rem, 3vw, 2rem);
-  --sidebar-width: 17rem;
-  --sidebar-gap: clamp(1.5rem, 3vw, 3rem);
   max-width: 44rem;
   margin: 0 auto;
   padding: var(--pad);
@@ -252,64 +250,6 @@ main > h1:first-child {
 
 .feed-entry {
   scroll-margin-top: 1rem;
-}
-
-.feed-intro {
-  padding: 1rem 0 1.6rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.feed-about {
-  margin-top: 1.1rem;
-  scroll-margin-top: 1rem;
-}
-
-.feed-intro .prose > :first-child {
-  margin-top: 0;
-}
-
-.feed-intro .prose > :last-child {
-  margin-bottom: 0;
-}
-
-.feed-about .prose > * + * {
-  margin-top: 0.65rem;
-}
-
-.feed-about .prose > h3,
-.feed-about .prose > h4 {
-  margin-top: 1rem;
-}
-
-@media (min-width: 48rem) {
-  .page-layout {
-    position: relative;
-    max-width: 65rem;
-  }
-
-  .page-layout main {
-    padding-left: calc(var(--sidebar-width) + var(--sidebar-gap));
-  }
-
-  .feed-intro {
-    position: absolute;
-    top: var(--pad);
-    left: var(--pad);
-    width: var(--sidebar-width);
-    display: block;
-    padding: 0;
-    border-top: 0;
-    font-size: 0.95rem;
-  }
-
-  .feed-about ul {
-    padding-left: 1.25rem;
-  }
-
-  .feed-about h3 {
-    font-size: 1.05rem;
-  }
 }
 
 .feed-entry h2 {

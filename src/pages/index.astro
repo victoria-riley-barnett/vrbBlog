@@ -1,18 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
 import { projects } from '../lib/projects';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import FeedPost from '../components/FeedPost.astro';
 import FeedProject from '../components/FeedProject.astro';
 import SiteLinks from '../components/SiteLinks.astro';
-import { mdxComponents } from '../lib/mdx-components';
 import { getPublishedPosts } from '../lib/posts';
 
-const pages = await getCollection('pages');
-const about = pages.find((page) => page.data.slug === 'about');
-if (!about) throw new Error('The about page is missing from content/pages.');
-const { Content: AboutContent } = await render(about);
 const entries = [
   ...(await getPublishedPosts()).map((post) => ({ kind: 'post' as const, order: post.data.order, post })),
   ...projects.map((project) => ({ kind: 'project' as const, order: project.order, project })),
@@ -37,11 +31,6 @@ const entries = [
         <h2 id="projects-and-writing">Projects &amp; Writing</h2>
         <ThemePicker />
       </div>
-      <aside class="feed-intro">
-        <section class="feed-about" id="about">
-          <div class="prose"><AboutContent components={mdxComponents} /></div>
-        </section>
-      </aside>
       {entries.map((entry, index) => (
         entry.kind === 'post' ? (
           <FeedPost post={entry.post} featured={index === 0} />
