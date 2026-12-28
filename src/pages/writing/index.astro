@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPosts, postDate, postSlug, postTitle } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+<BaseLayout title="Writing — Victoria Barnett" description="Dated notes and longer pieces by Victoria Barnett.">
+  <h1>Writing</h1>
+  {posts.length > 0 ? (
+    <ul class="dated">
+      {posts.map((post) => (
+        <li>
+          <time class="date" datetime={formatDate(postDate(post))}>{formatDate(postDate(post))}</time>
+          <a href={`/writing/${postSlug(post)}/`}>{postTitle(post)}</a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="note">Nothing published yet.</p>
+  )}
+</BaseLayout>

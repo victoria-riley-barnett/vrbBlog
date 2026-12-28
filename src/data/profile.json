@@ -1,0 +1,44 @@
+{
+  "name": "Victoria Barnett",
+  "pronouns": "she/her",
+  "location": "San Francisco, CA",
+  "email": "victoria.022@proton.me",
+  "site": "https://vb4r.com",
+  "tagline": "Generalizing ML @ SFSU PINC // writing a fexpr lisp",
+  "description": "Victoria Barnett — software and ML engineer in San Francisco, generalizing ML at SFSU PINC and writing a fexpr lisp.",
+  "intro": [
+    [
+      "Maintaining in ",
+      { "label": "Lua", "href": "https://github.com/victoria-riley-barnett/koreader-tailscale" },
+      " & ",
+      { "label": "TS", "href": "https://www.npmjs.com/package/nu-pi" },
+      "; teaching applied Machine Learning representations, architectures, & practical Pytorch and Lightning in ",
+      { "label": "PINC", "href": "https://www.sfsu.edu/departments/promoting-inclusivity-computing" }
+    ],
+    [
+      "Playing with auto-differentiation, semantic extensibility, and actors with ",
+      { "label": "vau", "href": "https://github.com/vau-lang" },
+      ", my ",
+      { "label": "Kernel", "href": "https://web.cs.wpi.edu/~jshutt/kernel.html" },
+      " & ",
+      { "label": "Bel", "href": "https://paulgraham.com/bel.html" },
+      " zombie"
+    ],
+    [
+      "I'm looking for work in the bay area! ",
+      { "label": "victoria.022@proton.me", "href": "mailto:victoria.022@proton.me" }
+    ]
+  ],
+  "contacts": [
+    { "label": "email", "href": "mailto:victoria.022@proton.me" },
+    { "label": "résumé", "href": "/assets/Victoria-Barnett-Resume.pdf" },
+    { "label": "github", "href": "https://github.com/victoria-riley-barnett" },
+    { "label": "linkedin", "href": "https://www.linkedin.com/in/victoriabarnett0/" },
+    { "label": "rss", "href": "/rss.xml" }
+  ],
+  "footer": {
+    "copyright": "© 2026 Victoria Barnett",
+    "gemini": "gemini://vb4r.com/",
+    "web": "https://vb4r.com/"
+  }
+}

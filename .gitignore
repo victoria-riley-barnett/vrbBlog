@@ -31,5 +31,6 @@ pnpm-debug.log*
 .github/copilot-instructions.md
 CONSIDERATIONS.md
 
-# drafts stay local; working copies live outside this repo
+# drafts live in ../drafts, beside this repository, and never build here
 /drafts
+/content/drafts

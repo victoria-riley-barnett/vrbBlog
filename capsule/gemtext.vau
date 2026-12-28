@@ -1,0 +1,222 @@
+; gemtext.vau -- markdown to gemtext lines for the capsule.
+; Loaded with (load "gemtext.vau" (get-current-environment)).
+
+($define! %ws?
+  ($lambda (c) (or? (= c 32) (= c 9) (= c 13))))
+
+($define! %trim-left-go
+  ($lambda (s i)
+    ($if (< i (string-length s))
+      ($if (%ws? (char->integer (string-ref s i))) (%trim-left-go s (+ i 1)) i)
+      i)))
+($define! %trim-right-go
+  ($lambda (s i)
+    ($if (< 0 i)
+      ($if (%ws? (char->integer (string-ref s (- i 1)))) (%trim-right-go s (- i 1)) i)
+      i)))
+($define! gmi-trim
+  ($lambda (s)
+    ($let ((l (substring s (%trim-left-go s 0) (string-length s))))
+      (substring l 0 (%trim-right-go l (string-length l))))))
+
+($define! %split-go
+  ($lambda (s i start acc)
+    ($if (< i (string-length s))
+      ($if (= 10 (char->integer (string-ref s i)))
+        (%split-go s (+ i 1) (+ i 1) (cons (substring s start i) acc))
+        (%split-go s (+ i 1) start acc))
+      ($if (< start (string-length s))
+        (reverse (cons (substring s start (string-length s)) acc))
+        (reverse acc)))))
+($define! gmi-lines
+  ($lambda (s) (%split-go s 0 0 ())))
+
+($define! %starts?
+  ($lambda (s p)
+    ($if (< (string-length s) (string-length p)) #f
+      (equal? (substring s 0 (string-length p)) p))))
+($define! %ends?
+  ($lambda (s p)
+    ($let ((n (string-length s)) (m (string-length p)))
+      ($if (< n m) #f (equal? (substring s (- n m) n) p)))))
+($define! %drop
+  ($lambda (s n) (substring s n (string-length s))))
+($define! %rep
+  ($lambda (s n) ($if (< n 1) "" (string-append s (%rep s (- n 1))))))
+
+($define! %find-from
+  ($lambda (s ch i)
+    ($if (< i (string-length s))
+      ($if (= ch (char->integer (string-ref s i))) i (%find-from s ch (+ i 1)))
+      -1)))
+
+($define! %push-rev
+  ($lambda (s start end acc)
+    ($if (< start end)
+      (%push-rev s (+ start 1) end (cons (string-ref s start) acc))
+      acc)))
+
+; A relative capsule URL becomes a .gmi path (files with an extension stay).
+($define! gmi-url
+  ($lambda (u)
+    ($if (equal? u "/") "/index.gmi"
+      ($if (equal? u "/writing/") "/writing/index.gmi"
+        ($if (equal? u "/links/") "/links.gmi"
+          ($if ($if (< 0 (string-length u)) (equal? (substring u 0 1) "/") #f)
+            ($if (%ends? u "/")
+              (string-append (substring u 0 (- (string-length u) 1)) ".gmi")
+              ($if (< 0 (%find-from u 46 0)) u (string-append u ".gmi")))
+            u))))))
+
+($define! %link-go
+  ($lambda (s i chars links)
+    ($let ((rb (%find-from s 93 (+ i 1))))
+      ($if (< rb 0)
+        (%inline-go s (+ i 1) (cons (string-ref s i) chars) links)
+        ($if (< (+ rb 1) (string-length s))
+          ($if (= 40 (char->integer (string-ref s (+ rb 1))))
+            ($let ((rp (%find-from s 41 (+ rb 2))))
+              ($if (< rp 0)
+                (%inline-go s (+ i 1) (cons (string-ref s i) chars) links)
+                ($let ((label (substring s (+ i 1) rb))
+                      (uri (substring s (+ rb 2) rp)))
+                  (%inline-go s (+ rp 1)
+                    (%push-rev s (+ i 1) rb chars)
+                    (cons (list uri label) links)))))
+            (%inline-go s (+ i 1) (cons (string-ref s i) chars) links))
+          (%inline-go s (+ i 1) (cons (string-ref s i) chars) links))))))
+
+($define! %inline-go
+  ($lambda (s i chars links)
+    ($if (< i (string-length s))
+      ($let ((c (char->integer (string-ref s i))))
+        ($if (or? (= c 42) (= c 96))
+          (%inline-go s (+ i 1) chars links)
+          ($if (= c 91)
+            (%link-go s i chars links)
+            ($if (= c 33)
+              ($if (< (+ i 1) (string-length s))
+                ($if (= 91 (char->integer (string-ref s (+ i 1))))
+                  (%link-go s (+ i 1) chars links)
+                  (%inline-go s (+ i 1) (cons (string-ref s i) chars) links))
+                (%inline-go s (+ i 1) (cons (string-ref s i) chars) links))
+              (%inline-go s (+ i 1) (cons (string-ref s i) chars) links)))))
+      (list (list->string (reverse chars)) (reverse links)))))
+
+($define! %inline ($lambda (s) (%inline-go s 0 () ())))
+
+($define! %link-lines
+  ($lambda (links)
+    ($if (null? links) ()
+      ($let* ((l (car links))
+              (uri (gmi-url (car l)))
+              (label (car (cdr l))))
+        (cons
+          ($if (equal? label "")
+            (string-append "=> " uri)
+            (string-append "=> " uri " " label))
+          (%link-lines (cdr links)))))))
+
+($define! %emit-lines
+  ($lambda (prefix s)
+    ($let ((r (%inline s)))
+      (cons (string-append prefix (car r)) (%link-lines (car (cdr r)))))))
+
+($define! %hash-count
+  ($lambda (s i)
+    ($if (< i (string-length s))
+      ($if (= 35 (char->integer (string-ref s i))) (%hash-count s (+ i 1)) i)
+      i)))
+
+($define! %heading-lines
+  ($lambda (t)
+    ($let ((n (%hash-count t 0)))
+      ($if (< 0 n)
+        ($if (< n (string-length t))
+          ($if (= 32 (char->integer (string-ref t n)))
+            (%emit-lines
+              (string-append (%rep "#" ($if (< 3 n) 3 n)) " ")
+              (gmi-trim (%drop t n)))
+            #f)
+          #f)
+        #f))))
+
+($define! %fence?
+  ($lambda (l) (%starts? (gmi-trim l) "```")))
+
+($define! %block-lines
+  ($lambda (line)
+    ($let* ((t (gmi-trim line))
+            (h (%heading-lines t)))
+      ($if (pair? h) h
+        ($if (%starts? t "- ") (%emit-lines "* " (gmi-trim (%drop t 2)))
+          ($if (%starts? t "* ") (%emit-lines "* " (gmi-trim (%drop t 2)))
+            ($if (%starts? t "> ") (%emit-lines "> " (gmi-trim (%drop t 2)))
+              ($if (or? (equal? t "---") (equal? t "***")) ()
+                (%emit-lines "" t)))))))))
+
+($define! %push-list
+  ($lambda (acc lines) (append (reverse lines) acc)))
+
+($define! %gmi-loop
+  ($lambda (lines in-pre acc)
+    ($if (null? lines)
+      (reverse acc)
+      ($let* ((l (car lines)) (rest (cdr lines)))
+        ($if in-pre
+          ($if (%fence? l)
+            (%gmi-loop rest #f (cons "```" acc))
+            (%gmi-loop rest #t (cons l acc)))
+          ($if (%fence? l)
+            (%gmi-loop rest #t (cons "```" acc))
+            ($if (equal? (gmi-trim l) "")
+              (%gmi-loop rest #f (cons "" acc))
+              (%gmi-loop rest #f (%push-list acc (%block-lines l))))))))))
+
+($define! %collapse-go
+  ($lambda (lines prev-blank acc)
+    ($if (null? lines) (reverse acc)
+      ($let ((l (car lines)))
+        ($if (equal? l "")
+          ($if prev-blank
+            (%collapse-go (cdr lines) #t acc)
+            (%collapse-go (cdr lines) #t (cons "" acc)))
+          (%collapse-go (cdr lines) #f (cons l acc)))))))
+
+($define! %drop-blank-front
+  ($lambda (lines)
+    ($if (null? lines) ()
+      ($if (equal? (car lines) "") (%drop-blank-front (cdr lines)) lines))))
+
+($define! %trim-blanks
+  ($lambda (lines)
+    ($let* ((a (%drop-blank-front lines))
+            (b (%drop-blank-front (reverse a))))
+      (reverse b))))
+
+($define! %strip-front-go
+  ($lambda (lines)
+    ($if (null? lines) ()
+      ($if (equal? (gmi-trim (car lines)) "---") (%skip-front (cdr lines))
+        lines))))
+($define! %skip-front
+  ($lambda (lines)
+    ($if (null? lines) ()
+      ($if (equal? (gmi-trim (car lines)) "---") (cdr lines) (%skip-front (cdr lines))))))
+
+($define! gmi-md->lines
+  ($lambda (text)
+    ($let* ((lines (%strip-front-go (gmi-lines text)))
+            (raw (%gmi-loop lines #f ()))
+            (dense (%collapse-go raw #f ())))
+      (%trim-blanks dense))))
+
+($define! gmi-join
+  ($lambda (lines)
+    ($if (null? lines) ""
+      ($if (null? (cdr lines)) (car lines)
+        (string-append (car lines) "\n" (gmi-join (cdr lines)))))))
+
+($define! gmi-md->text
+  ($lambda (text)
+    (string-append (gmi-join (gmi-md->lines text)) "\n")))

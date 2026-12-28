@@ -1,0 +1,6 @@
+# generated
+site/
+build/
+cert.pem
+key.pem
+capsule-server

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { links } from '../../data/links';
+
+export async function getStaticPaths() {
+  return links.map((link) => ({ params: { slug: link.slug }, props: { link } }));
+}
+
+const { link } = Astro.props;
+---
+<BaseLayout title={`${link.title} — Victoria Barnett`} description={link.note ?? link.title}>
+  <article>
+    <h1>{link.title}</h1>
+    {link.date && <p class="entry-meta"><time datetime={link.date}>{link.date}</time></p>}
+    {link.note && <p>{link.note}</p>}
+    <p><a href={link.href} rel="noopener">{link.href}</a></p>
+    <p class="back"><a href="/links/">← Links</a></p>
+  </article>
+</BaseLayout>

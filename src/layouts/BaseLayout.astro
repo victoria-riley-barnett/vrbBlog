@@ -1,7 +1,11 @@
 ---
 import '../../theme/style.css';
+import profile from '../data/profile.json';
 const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const here = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isDev = import.meta.env.DEV;
 ---
 <!doctype html>
 <html lang="en">
@@ -11,14 +15,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <link rel="alternate" type="application/rss+xml" title="Victoria Barnett" href="/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Victoria Barnett" href="/rss.xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1e1e2e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -27,13 +31,107 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       try {
         const theme = localStorage.getItem('theme');
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      } catch (error) {
-        console.warn('Could not read the theme preference.', error);
-      }
+      } catch {}
     </script>
     <slot name="head" />
   </head>
   <body>
-    <slot />
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="name" href="/">{profile.name}</a>
+        <p class="tagline">{profile.pronouns} · {profile.tagline}</p>
+        <nav>
+          <a href="/writing/" class:list={{ active: here('/writing/') }}>writing</a>
+          <a href="/links/" class:list={{ active: here('/links/') }}>links</a>
+          <a href="/#projects" class:list={{ active: here('/#projects') }}>projects</a>
+        </nav>
+        <div class="links">
+          {profile.contacts.map((contact) => (
+            <a href={contact.href}>{contact.label}</a>
+          ))}
+        </div>
+        <button class="theme" id="theme" type="button"></button>
+      </aside>
+
+      <main>
+        <slot />
+        <footer class="site-footer">
+          <p>{profile.footer.copyright}</p>
+          <p>This page is also available via <a href="https://gemini.circumlunar.space/">Gemini</a> at <a rel="alternate" type="text/gemini" href={profile.footer.gemini}>{profile.footer.gemini}</a></p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      const button = document.getElementById('theme');
+      const dark = () =>
+        document.documentElement.dataset.theme === 'dark' ||
+        (!document.documentElement.dataset.theme &&
+          matchMedia('(prefers-color-scheme: dark)').matches);
+      const render = () => {
+        if (!button) return;
+        button.textContent = dark() ? 'light' : 'dark';
+        button.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme');
+      };
+      button?.addEventListener('click', () => {
+        const next = dark() ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+        render();
+      });
+      render();
+    </script>
+
+    {isDev && (
+      <script is:inline>
+        // Alt-hover any text element to see its .astro source line; Alt-click copies it.
+        {
+          const tip = document.createElement('div');
+          tip.style.cssText =
+            'position:fixed;z-index:99999;pointer-events:none;background:#111;color:#fff;font:12px ui-monospace,monospace;padding:2px 6px;border-radius:3px;display:none';
+          document.body.appendChild(tip);
+          const source = (el) => {
+            const node = el && el.closest && el.closest('[data-astro-source-file]');
+            if (!node) return null;
+            const file = node.getAttribute('data-astro-source-file').replace(/^.*\/src\//, 'src/');
+            const loc = node.getAttribute('data-astro-source-loc');
+            return file + ':' + loc;
+          };
+          document.addEventListener('mousemove', (e) => {
+            if (!e.altKey) {
+              tip.style.display = 'none';
+              return;
+            }
+            const label = source(e.target);
+            if (!label) {
+              tip.style.display = 'none';
+              return;
+            }
+            tip.textContent = label;
+            tip.style.left = e.clientX + 12 + 'px';
+            tip.style.top = e.clientY + 12 + 'px';
+            tip.style.display = 'block';
+          });
+          document.addEventListener(
+            'click',
+            (e) => {
+              if (!e.altKey) return;
+              const label = source(e.target);
+              if (!label) return;
+              e.preventDefault();
+              e.stopPropagation();
+              navigator.clipboard && navigator.clipboard.writeText(label);
+              tip.textContent = 'copied ' + label;
+              setTimeout(() => {
+                tip.style.display = 'none';
+              }, 900);
+            },
+            true,
+          );
+        }
+      </script>
+    )}
   </body>
 </html>

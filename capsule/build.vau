@@ -1,0 +1,234 @@
+; build.vau -- write the capsule (site/) from capsule/build/posts.vau.
+; Run from the capsule directory:  bin/vau build.vau
+; build.nu writes the manifest first; paths in it are absolute.
+
+(load "gemtext.vau" (get-current-environment))
+(load "build/posts.vau" (get-current-environment))
+
+($define! cap
+  (make-capability (list ($quote file-read) ($quote file-write) ($quote file-bytes))))
+($define! %read ($lambda (path) (file-bytes cap path)))
+($define! %write ($lambda (path text) (file-write cap path text)))
+
+($define! capsule-title profile-name)
+($define! capsule-tagline (string-append profile-pronouns " · " profile-tagline))
+($define! capsule-url "gemini://vb4r.com")
+
+($define! %footer
+  (string-append
+    "\n---\n"
+    "=> /index.gmi home\n"
+    "=> /writing/index.gmi writing\n"
+    "=> /links.gmi links\n"
+    "=> /topics.gmi topics\n"
+    "\n"
+    profile-copyright "\n"
+    "This capsule is also served as HTML at " profile-web "\n"))
+
+($define! %page
+  ($lambda (title lines)
+    (string-append
+      ($if (equal? title "") "" (string-append "# " title "\n\n"))
+      (gmi-join lines) "\n"
+      %footer)))
+
+($define! %post-line
+  ($lambda (p)
+    (string-append "=> /writing/" (list-ref p 0) ".gmi "
+      (list-ref p 2) " — " (list-ref p 1))))
+
+($define! %tags-text
+  ($lambda (tags)
+    ($if (null? tags) ""
+      (string-append (gmi-join (%tag-links tags)) "\n"))))
+($define! %tag-links
+  ($lambda (tags)
+    ($if (null? tags) ()
+      (cons
+        (string-append "=> /topics/" (gmi-slug (car tags)) ".gmi " (car tags))
+        (%tag-links (cdr tags))))))
+
+($define! %downcase-char
+  ($lambda (c)
+    ($let ((n (char->integer c)))
+      ($if (and? (<= 65 n) (<= n 90)) (integer->char (+ n 32)) c))))
+
+($define! %slug-go
+  ($lambda (cs out)
+    ($if (null? cs)
+      ($if (and? (not? (null? out)) (equal? (car out) #\-))
+        (reverse (cdr out))
+        (reverse out))
+      ($let* ((c (car cs))
+              (n (char->integer (%downcase-char c)))
+              (ok (or? (and? (<= 97 n) (<= n 122)) (and? (<= 48 n) (<= n 57)))))
+        ($if ok
+          (%slug-go (cdr cs) (cons (%downcase-char c) out))
+          ($if (null? out)
+            (%slug-go (cdr cs) out)
+            ($if (equal? (car out) #\-)
+              (%slug-go (cdr cs) out)
+              (%slug-go (cdr cs) (cons #\- out)))))))))
+($define! gmi-slug
+  ($lambda (s) (list->string (%slug-go (string->list s) ()))))
+
+; --- pages -----------------------------------------------------------------
+
+($define! %home
+  ($lambda ()
+    (gmi-join
+      (list
+        (string-append "# " capsule-title)
+        ""
+        capsule-tagline
+        ""
+        (gmi-join (map ($lambda (s) (string-append "* " s)) profile-intro))
+        ""
+        (gmi-join (map ($lambda (l) (string-append "=> " (list-ref l 1) " " (list-ref l 0))) profile-links))
+        ""
+        "## Content"
+        ""
+        "=> /writing/index.gmi Writing — dated notes and longer pieces"
+        "=> /links.gmi Links — things read, worth keeping"
+        "=> /topics.gmi Topics — threads through the writing"
+        ""
+        "## Latest updates"
+        ""
+        ($if (null? latest) "Nothing yet."
+          (gmi-join (%latest-lines latest)))
+        %footer))))
+
+($define! %latest-lines
+  ($lambda (items)
+    ($if (null? items) ()
+      ($let ((i (car items)))
+        (cons
+          (string-append "=> " (list-ref i 3) " "
+            ($if (equal? (list-ref i 1) "") "" (string-append (list-ref i 1) " "))
+            ($if (equal? (list-ref i 0) "link") "[Link] " "")
+            (list-ref i 2))
+          (%latest-lines (cdr items)))))))
+
+($define! %writing-index
+  ($lambda ()
+    (%page "Writing"
+      (list
+        ($if (null? posts) "Nothing yet."
+          (gmi-join (map %post-line posts)))))))
+
+($define! %post-page
+  ($lambda (p)
+    ($let* ((slug (list-ref p 0))
+            (title (list-ref p 1))
+            (date (list-ref p 2))
+            (desc (list-ref p 3))
+            (tags (list-ref p 4))
+            (path (list-ref p 5))
+            (body (gmi-md->lines (%read path))))
+      (string-append
+        "# " title "\n\n"
+        ($if (equal? date "") "" (string-append date "\n\n"))
+        ($if (equal? desc "") "" (string-append desc "\n\n"))
+        (gmi-join body) "\n"
+        ($if (null? tags) "" (string-append "\n" (%tags-text tags)))
+        %footer))))
+
+($define! %topics-index
+  ($lambda ()
+    (%page "Topics"
+      (list
+        ($if (null? topics) "Nothing yet."
+          (gmi-join
+            (map
+              ($lambda (t)
+                (string-append "=> /topics/" (list-ref t 0) ".gmi " (list-ref t 1)))
+              topics)))))))
+
+($define! %topic-page
+  ($lambda (t)
+    ($let ((slug (list-ref t 0)) (name (list-ref t 1)) (slugs (list-ref t 2)))
+      (%page name
+        (list
+          (gmi-join
+            (map
+              ($lambda (s)
+                ($let ((p (%find-post s)))
+                  ($if (eq? p #f) (string-append "=> /writing/" s ".gmi " s)
+                    (%post-line p))))
+              slugs)))))))
+
+($define! %find-post
+  ($lambda (slug)
+    ($if (null? posts) #f
+      ($if (equal? (list-ref (car posts) 0) slug) (car posts)
+        (%find-post-rest slug (cdr posts))))))
+($define! %find-post-rest
+  ($lambda (slug ps)
+    ($if (null? ps) #f
+      ($if (equal? (list-ref (car ps) 0) slug) (car ps)
+        (%find-post-rest slug (cdr ps))))))
+
+($define! %links-index
+  ($lambda ()
+    (%page "Links"
+      (list
+        ($if (null? links) "Nothing yet."
+          (gmi-join
+            (map
+              ($lambda (l)
+                (%link-entry-line l))
+              links)))))))
+
+($define! %link-entry-line
+  ($lambda (l)
+    (string-append "=> /links/" (list-ref l 0) ".gmi "
+      ($if (equal? (list-ref l 3) "") "" (string-append (list-ref l 3) " — "))
+      (list-ref l 1)
+      ($if (equal? (list-ref l 4) "") "" (string-append " (" (list-ref l 4) ")")))))
+
+($define! %link-page
+  ($lambda (l)
+    (%page (list-ref l 1)
+      (list
+        ($if (equal? (list-ref l 3) "") "" (list-ref l 3))
+        ($if (equal? (list-ref l 4) "") "" (list-ref l 4))
+        (string-append "=> " (list-ref l 2) " " (list-ref l 1))))))
+
+; --- write -----------------------------------------------------------------
+
+($define! %write-posts
+  ($lambda (ps)
+    ($if (null? ps) #inert
+      ($let ((p (car ps)))
+        ($sequence
+          (%write (string-append capsule-site "/writing/" (list-ref p 0) ".gmi")
+            (%post-page p))
+          (%write-posts (cdr ps)))))))
+
+($define! %write-topics
+  ($lambda (ts)
+    ($if (null? ts) #inert
+      ($let ((t (car ts)))
+        ($sequence
+          (%write (string-append capsule-site "/topics/" (list-ref t 0) ".gmi")
+            (%topic-page t))
+          (%write-topics (cdr ts)))))))
+
+($define! %write-links
+  ($lambda (ls)
+    ($if (null? ls) #inert
+      ($let ((l (car ls)))
+        ($sequence
+          (%write (string-append capsule-site "/links/" (list-ref l 0) ".gmi")
+            (%link-page l))
+          (%write-links (cdr ls)))))))
+
+($sequence
+  (%write (string-append capsule-site "/index.gmi") (%home))
+  (%write (string-append capsule-site "/writing/index.gmi") (%writing-index))
+  (%write (string-append capsule-site "/topics.gmi") (%topics-index))
+  (%write (string-append capsule-site "/links.gmi") (%links-index))
+  (%write-posts posts)
+  (%write-topics topics)
+  (%write-links links)
+  (list "capsule" (length posts) (length topics) (length links)))

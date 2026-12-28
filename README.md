@@ -1,11 +1,10 @@
 # vrbBlog
 
+Dated posts in `content/posts/*.md` (frontmatter: `title`, `date`, optional `description`, `tags`), rendered under `/writing/` and `/topics/<tag>/`. Links live in `src/data/links.ts`, projects in `src/data/projects.ts`. RSS at `/rss.xml`.
+
 ```bash
 npm install
 npm run dev       # http://localhost:4321
 npm run build
 npm run check
 ```
-
-Theme icon: Font Awesome's circle-half-stroke, by Fonticons, Inc.
-([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

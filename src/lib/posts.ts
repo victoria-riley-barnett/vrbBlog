@@ -3,36 +3,44 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Post = CollectionEntry<'posts'>;
 
 export function postSlug(post: Post) {
-  return post.data.slug || post.id.replace(/\.mdx?$/, '');
+  return post.id.replace(/\.mdx?$/, '');
 }
 
 export function postDate(post: Post) {
-  const date = post.data.publishDate || post.data.date;
-  return date ? new Date(date) : undefined;
+  return new Date(post.data.date);
 }
 
 export function postTitle(post: Post) {
-  return post.data.title || postSlug(post);
+  return post.data.title;
 }
 
-export async function getPublishedPosts() {
-  const posts: Post[] = await getCollection('posts');
+export function toDate(value: string | Date) {
+  return new Date(value);
+}
+
+export function formatDate(value: string | Date) {
+  return toDate(value).toISOString().slice(0, 10);
+}
+
+export function slugify(text: string) {
+  return text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function postTags(post: Post) {
+  return (post.data.tags ?? []).map((tag) => ({ name: tag, slug: slugify(tag) }));
+}
+
+export async function getPosts() {
+  const posts = await getCollection('posts');
   const slugs = new Set<string>();
   for (const post of posts) {
     const slug = postSlug(post);
     if (slugs.has(slug)) throw new Error(`Duplicate post slug: ${slug}`);
     slugs.add(slug);
-    const date = postDate(post);
-    if (!post.data.title || !post.data.slug || !date) {
-      throw new Error(`Post ${slug} needs a title, slug, and date.`);
-    }
-    if (Number.isNaN(date.valueOf())) throw new Error(`Invalid date for post: ${slug}`);
+    if (!post.data.title) throw new Error(`Post ${slug} needs a title.`);
+    if (Number.isNaN(postDate(post).valueOf())) throw new Error(`Invalid date for post: ${slug}`);
   }
   return posts.sort(
-    (a, b) => (postDate(b)?.valueOf() || 0) - (postDate(a)?.valueOf() || 0) || postSlug(a).localeCompare(postSlug(b))
+    (a, b) => postDate(b).valueOf() - postDate(a).valueOf() || postSlug(a).localeCompare(postSlug(b))
   );
-}
-
-export function formatDate(date: Date) {
-  return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(date);
 }

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPosts, postDate, postSlug, postTags, postTitle } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const topics = new Map<string, string>();
+  for (const post of posts) {
+    for (const tag of postTags(post)) topics.set(tag.slug, tag.name);
+  }
+  return [...topics].map(([slug, name]) => {
+    const entries = posts.filter((post) => postTags(post).some((tag) => tag.slug === slug));
+    return { params: { tag: slug }, props: { name, posts: entries } };
+  });
+}
+
+const { name, posts } = Astro.props;
+---
+<BaseLayout title={`${name} — Victoria Barnett`} description={`Writing on ${name}.`}>
+  <h1>{name}</h1>
+  <ul class="dated">
+    {posts.map((post) => (
+      <li>
+        <time class="date" datetime={formatDate(postDate(post))}>{formatDate(postDate(post))}</time>
+        <a href={`/writing/${postSlug(post)}/`}>{postTitle(post)}</a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

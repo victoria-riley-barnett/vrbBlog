@@ -1,16 +1,11 @@
 ---
 title: 'Interdisciplinary machine learning'
-slug: 'ml-course'
 date: '2026-11-11'
 description: 'Applied machine learning course at San Francisco State University'
 tags: ['teaching', 'machine learning']
-order: 5
 ---
-I designed and teach CSC 411, an interdisciplinary machine learning course at San Francisco State University. The notebooks are in the [course repository](https://github.com/victoria-riley-barnett/intermediate-ml), and the architecture day handout is below. I plan to release the course materials under a permissive license after the semester ends.
 
-<PdfPreview src="/assets/architecture-day/architecture-day.pdf" title="Architecture day handout">
-
-</PdfPreview>
+Designed and teaches CSC 411, an interdisciplinary machine learning course at San Francisco State University. Notebooks are in the [course repository](https://github.com/victoria-riley-barnett/intermediate-ml), and the [architecture day handout](/assets/architecture-day/architecture-day.pdf) is linked here. Course materials to be released under a permissive license after the semester ends.
 
 The course teaches representation, computational complexity, and model evaluation to students outside computer science, as part of SF State's Promoting Inclusivity in Computing [(PINC)](https://www.sfsu.edu/departments/promoting-inclusivity-computing) initiative, a pathway for life-science majors to earn a minor in Computing Applications.
 

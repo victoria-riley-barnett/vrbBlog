@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { links } from '../../data/links';
+
+const sorted = [...links].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+---
+<BaseLayout title="Links — Victoria Barnett" description="Things read, worth keeping.">
+  <h1>Links</h1>
+  <ul class="dated">
+    {sorted.map((link) => (
+      <li>
+        {link.date && <time class="date" datetime={link.date}>{link.date}</time>}
+        <a href={`/links/${link.slug}/`}>{link.title}</a>
+        {link.note && <span class="note"> — {link.note}</span>}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
