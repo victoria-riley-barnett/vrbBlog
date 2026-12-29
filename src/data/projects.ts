@@ -17,7 +17,7 @@ const gh = (repo: string) => `https://github.com/victoria-riley-barnett/${repo}`
 export const projects: Project[] = [
   {
     title: 'Tailscale for KOReader',
-    summary: 'A Tailscale client as a run-time KOReader plugin, enabling Syncthing, SSH, and OPDS across networks.',
+    summary: 'A Tailscale client as a runtime KOReader plugin, enabling Syncthing, SSH, and OPDS across networks.',
     order: 1,
     href: gh('koreader-tailscale'),
   },
@@ -34,14 +34,14 @@ export const projects: Project[] = [
     href: gh('intermediate-ml'),
   },   {
     title: 'SerialPM',
-    summary: 'A project management app with a visual timeline, my SF State capstone. This included a significant SDLC effort that I led a team of other engineers through, which I plan to write up soon. It was very cruelly designed by our veteran product lead intructor to press our designs to production systems (we picked AWS), very little budget, and an inquisitive CTO.',
+    summary: 'A project management app with a visual timeline as my SF State capstone. This included a significant SDLC effort that I led a team of engineers through, which I plan to write up soon. It was very cruelly designed by our veteran product lead intructor to require production systems (we picked AWS), very little budget, and an inquisitive CTO.',
     order: 7,
     href: gh('serialpm'),
     links: [{ label: 'demo', href: 'https://victoria-riley-barnett.github.io/serialpm/' }],
   },
   {
     title: 'Auto Child Education',
-    summary: 'A Europa Universalis V mod implementing a water-filling design, optimizing net education points and then specializing each child to an education matching their strongest aptitude as it changes with trait modifications.',
+    summary: 'A Europa Universalis V mod implementing a water-filling design, optimizing net education points and then specializing each child to an education according to their strongest aptitude as it changes with trait modifications.',
     order: 8,
     href: gh('autoChildEducation'),
     stat: {
@@ -52,7 +52,7 @@ export const projects: Project[] = [
   },
   {
     title: 'Diablo II: Reimagined',
-    summary: 'Contributed item, rarity, and corruption systems to a popular community mod for Diablo II: Resurrected and provided scripting for players to generate their own items without using the legacy Windows software D2 requred (I had a macbook!)',
+    summary: 'Contributed item, rarity, and corruption systems to a popular community mod for Diablo II: Resurrected, provided scripting for players to generate their own items without using legacy Windows software D2 development requred (I had a macbook!)',
     order: 9,
     href: gh('d2r-reimagined-mod'),
     stat: {
@@ -70,7 +70,7 @@ export const projects: Project[] = [
   },
   {
     title: 'nu-pi',
-    summary: 'I\'ve been working on an actor language, and while i\'m not quite finished with it, I adapted some of it\'s thesis into my use of the Pi editor/agent. By lowering Nushell parsing directly to the agents tools, I was able to draw out a more reliable bash -> Nu translation sight-unseen from models. LLms can adapt well (the weight of bash compared to Nu in it\'s latent representation is, preseumably, massive), but only if they are well-encapsulated: the less contradiction you can introduce that will cross their input, the better.',
+    summary: 'I\'ve been working on an actor language, and while i\'m not quite finished with it, I have adapted some of it\'s thesis into my use of the Pi editor/agent. By lowering Nushell parsing directly to the agent\'s tool calls, I was able to draw out a more reliable Bash -> Nushell translation sight-unseen from models. LLMs can adapt well to new information (the weight of bash syntax & semantics compared to Nu\'s in any pretraining corpus is massive), but only if they are well-encapsulated: the less contradiction you can introduce that will cross an instantiation, the better.',
     order: 11,
     href: gh('nu-pi'),
   },
