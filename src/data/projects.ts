@@ -35,7 +35,7 @@ export const projects: Project[] = [
   },
   {
     title: 'vau',
-    summary: 'A Lisp for semantic extensibility, built to harness first-class combiners and actors for experiments with auto-differentiation. The evaluator is written in vau on a small Go seed; R-1RK conformance is checked mechanically, and guarded partial evaluation specializes pure functions on a sealed fast path.',
+    summary: 'A Lisp for semantic extensibility built to harness first-class combiners and actors for experiments with auto-differentiation. The evaluator is written in itself and I use Go to bootstrap partial evaluation architecture; [R-1RK conformance](https://ftp.cs.wpi.edu/pub/techreports/pdf/05-07.pdf) is good on bindings, and I pass most of the [Klisp](https://github.com/thesephist/klisp) tests, minus some optional features. I have been re-deriving self-host machinery to see how fast I can get it, and recently added a machine learning library.',
     order: 4,
     href: 'https://github.com/vau-lang/vau',
   },

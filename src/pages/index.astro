@@ -8,6 +8,11 @@ import { formatDate, getPosts, postDate, postSlug, postTitle } from '../lib/post
 type Segment = string | { label: string; href: string };
 const intro = profile.intro as Segment[][];
 
+function inline(text: string) {
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
 const posts = await getPosts();
 
 const latest = [
@@ -77,7 +82,7 @@ const latest = [
         <li>
           <span class="row">
             {project.href ? <a href={project.href}>{project.title}</a> : <span>{project.title}</span>}
-            {' — '}{project.summary}
+            {' — '}<span set:html={inline(project.summary)} />
           </span>
           {(project.stat || (project.links && project.links.length > 0)) && (
             <span class="sub">

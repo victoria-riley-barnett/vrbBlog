@@ -13,7 +13,8 @@
       " & ",
       { "label": "TS", "href": "https://www.npmjs.com/package/nu-pi" },
       "; teaching applied Machine Learning representations, architectures, & practical Pytorch and Lightning in ",
-      { "label": "PINC", "href": "https://www.sfsu.edu/departments/promoting-inclusivity-computing" }
+      { "label": "PINC", "href": "https://www.sfsu.edu/departments/promoting-inclusivity-computing"},
+      " (Promoting Inclusivity in Computing) at San Francisco State University."
     ],
     [
       "Playing with auto-differentiation, semantic extensibility, and actors with ",
