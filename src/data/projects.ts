@@ -32,7 +32,14 @@ export const projects: Project[] = [
     summary: 'Course materials and worked samples for an interdisciplinary machine learning course at San Francisco State University.',
     order: 3,
     href: gh('intermediate-ml'),
-  },   {
+  },
+  {
+    title: 'vau',
+    summary: 'A Lisp for semantic extensibility, built to harness first-class combiners and actors for experiments with auto-differentiation. The evaluator is written in vau on a small Go seed; R-1RK conformance is checked mechanically, and guarded partial evaluation specializes pure functions on a sealed fast path.',
+    order: 4,
+    href: 'https://github.com/vau-lang/vau',
+  },
+  {
     title: 'SerialPM',
     summary: 'A project management app with a visual timeline as my SF State capstone. This included a significant SDLC effort that I led a team of engineers through, which I plan to write up soon. It was very cruelly designed by our veteran product lead intructor to require production systems (we picked AWS), very little budget, and an inquisitive CTO.',
     order: 7,

@@ -28,13 +28,7 @@ export const links: LinkEntry[] = [
     date: '2026-12-28',
     note: 'programmatic math animation',
   },
-  {
-    slug: 'matroid',
-    title: 'Matroid',
-    href: 'https://en.wikipedia.org/wiki/Matroid',
-    date: '2026-12-28',
-  },
-  {
+    {
     slug: 'oid-matroids',
     title: 'Oid: a software system for matroids',
     href: 'https://userhome.brooklyn.cuny.edu/skingan/matroids/software.html',
